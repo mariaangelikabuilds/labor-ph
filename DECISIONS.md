@@ -76,6 +76,32 @@ Every non-default choice with the reason. Updated as build proceeds.
 **Trade-off:** `https.request` has a more verbose API than `fetch`. Wrapped to preserve the `AbortController` 30s timeout pattern. No functional loss.
 **Lesson:** When a government or financial site blocks Node `fetch` but accepts `curl` with identical headers, suspect the TLS fingerprint before the headers.
 
+## Taxonomy and reconciliation
+
+### D-011 · source_type taxonomy split: labor_code vs pd
+**Date:** 2026-05-21
+**Choice:** D-009's `source_type` enum gains `'pd'` for Presidential Decrees other than PD 442. PD 442 retains `'labor_code'` because it IS the Labor Code; PD 851 (13th Month Pay Law), PD 1083 (Code of Muslim Personal Laws), and others become `'pd'`. The `inferSourceType()` URL heuristic uses the most-specific match first: it tests `presidential-decree-no-442` before the generic `presidential-decree`.
+**Why:** Lumping PD 851 under `'labor_code'` breaks cs2's source-scoping ("only Labor Code answers") and confuses cs5's citation hover into showing 13th-month-pay clauses as if they were Labor Code Articles. Splitting the taxonomy keeps retrieval filters honest and citation rendering accurate.
+**Trade-off:** Existing rows from W1 Day 1 had PD 851 mistakenly tagged `'labor_code'`. The CLI's UPDATE-on-checksum-change path rewrites the row when re-ingesting, so the fix lands by simply re-running the ingest on PD 851.
+
+### D-012 · Renumbering reconciliation: store original, rewrite at query time
+**Date:** 2026-05-21
+**Choice:** `chunks.metadata.citation_label` stores whatever Article number appears in the source HTML. For PD 442 on officialgazette.gov.ph, that is the ORIGINAL 1974 numbering (Articles 7-302). The 2015 DOLE renumbering (which made Article 281 into 296, 282 into 297, 285 into 300, 287 into 302) is NOT reflected in the corpus. Eval queries that name a renumbered Article must pin `expected_citations` to the original numbering. The retrieval API (Day 3) will apply a renumbered-to-original lookup at query time.
+**Why:** The Official Gazette source is authoritative. Rewriting `citation_label` in the ingest pipeline would create drift between the corpus and what cs5 renders in citation hover. Users type the renumbered form ("Article 297") because current DOLE materials use it; the retrieval layer is the right seam to reconcile the asymmetry, not the storage layer.
+**Trade-off:** Adds a small JSON lookup file as a Day 3 dependency for cs2. q-005 (Article 296 in user query → Article 281 in citation), q-006 (Article 297 → Article 282), and q-018 (Article 300 → Article 285) in `v1.jsonl` already encode the original numbering and surface this asymmetry early.
+
+### D-013 · PDF fallback for Official Gazette embed pages
+**Date:** 2026-05-21
+**Choice:** When `.entry-content` contains `<embed src="*.pdf">` (or an `<a href="*.pdf">` as a secondary signal), `fetch-source.ts` fetches the PDF via curl and runs `pdf-parse` for text extraction. Prefer the PDF body when it is longer than the inline HTML body. No OCR.
+**Why:** Most RA-era and DOLE-era source docs on officialgazette.gov.ph render as a thin HTML metadata block plus an `<embed>` pointing at the actual law text. Without PDF parsing, RA-side queries cannot be promoted because the corpus has no body content for those laws. `pdf-parse` is pure JS, no native deps, runs in Node 20+ without polyfills.
+**Trade-off and finding:** Empirically, the Official Gazette PDFs for RA 11210, RA 10361, and similar are **scanned images with no text layer** (0 chars extractable per page) or have **non-Unicode font encodings** that yield garbled output. The infrastructure works correctly for text-layer PDFs but is effectively a no-op for these. To unlock the RA queries, a Day 3+ pass needs either OCR (Tesseract) or a pivot to Senate.gov.ph / DOLE's own consolidated text. Fortunately, the **whitespace-preservation fix to the inline HTML extractor** (D-005-related, same session) lifts the inline coverage enough that PD 851 now yields the 13th-month-pay text from HTML alone; q-002 promotes from PD 851 inline without PDF.
+
+### D-014 · RA 7641 → RA 10361 substitution for Day 2
+**Date:** 2026-05-21
+**Choice:** The Official Gazette URL `https://www.officialgazette.gov.ph/1992/12/09/republic-act-no-7641/` returns 404; WordPress search RSS surfaces no usable post for RA 7641. For W1 Day 2 the retirement-pay slot in the eval set is held by RA 10361 (Batas Kasambahay), which was substituted in Day 1's ingestion. q-010 (retirement age under RA 7641) stays in `v0-candidates.jsonl` pending a Day 3+ URL hunt (Senate.gov.ph archive or DOLE's labor code consolidation).
+**Why:** Velocity over completeness. RA 10361 is also a commonly-queried law and exercises the multi-source pipeline. The retirement-pay query is one of 100 in the eventual labelled set; blocking the whole Day 2 on it is the wrong trade.
+**Trade-off:** Eval coverage for retirement-related queries is zero until RA 7641 is sourced. Flagged for follow-up.
+
 ## Regressions caught in CI
 
 ### R-001 · [example shape, fill with real catch]

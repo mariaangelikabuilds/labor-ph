@@ -8,6 +8,7 @@
     "start": "next start",
     "db:migrate": "tsx db/migrate.ts",
     "db:verify": "tsx db/verify.ts",
+    "db:multi-verify": "tsx db/multi-source-verify.ts",
     "ingest": "tsx src/cli/ingest.ts"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "js-tiktoken": "^1.0.21",
     "next": "16.2.6",
     "openai": "^6.38.0",
+    "pdf-parse": "^2.4.5",
     "pg": "^8.21.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",

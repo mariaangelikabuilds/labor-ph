@@ -10,6 +10,7 @@ import { sha256Hex } from '../lib/checksum.js';
 function inferSourceType(url: string): string {
   const lower = url.toLowerCase();
   if (lower.includes('presidential-decree-no-442')) return 'labor_code';
+  if (lower.includes('presidential-decree')) return 'pd';
   if (lower.includes('republic-act')) return 'ra';
   if (lower.includes('department-order')) return 'do';
   if (lower.includes('rmc') || lower.includes('revenue-memorandum-circular')) return 'rmc';
