@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# labor.ph
 
-## Getting Started
+Ask the Philippine Labor Code. Get cited answers in under a second.
 
-First, run the development server:
+[live demo](https://labor.ph) · [eval set](./evals/v1.jsonl) · [decisions](./DECISIONS.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+Retrieval-augmented Q&A over the actual Labor Code, RA series, and DOLE department orders pulled from the Official Gazette. Every claim cites the exact section. Refuses to answer when the corpus does not cover the question, instead of hallucinating.
+
+## How to run
+
+Bring your own keys. Local-first. One command.
+
+```
+git clone https://github.com/[handle]/labor-ph
+cd labor-ph
+cp .env.example .env  # add ANTHROPIC_API_KEY and OPENAI_API_KEY
+docker compose up
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Optional: pull a fresh corpus snapshot with `npm run ingest`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What I learned
 
-## Learn More
+[fill after build — the actual interesting engineering decisions]
 
-To learn more about Next.js, take a look at the following resources:
+- Why hybrid retrieval over pure vector
+- Why Cohere rerank instead of LLM-as-judge re-rank
+- Why the refusal threshold lives at 0.4 and not 0.35
+- The Tagalog code-switched query regression caught in CI on [date]
+- The chunk-size sweep results
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## The numbers
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Metric | Value |
+|--------|-------|
+| P95 first-token latency | TBD |
+| Faithfulness on 100-query set | TBD |
+| Answer relevance | TBD |
+| Cost per query | TBD |
+| Semantic cache hit rate | TBD |
 
-## Deploy on Vercel
+Fill from the W2 nightly eval run, not the prototype.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Corpus
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Source | Volume | Last refresh |
+|--------|--------|--------------|
+| Labor Code (PD 442 as amended) | TBD chunks | TBD |
+| DOLE Department Orders | TBD chunks | TBD |
+| Relevant RAs (10361, 11210, 11058, etc.) | TBD chunks | TBD |
+
+Refresh cadence: incremental, checksum-gated, nightly via GitHub Actions.
+
+## License
+
+[pick after review — MIT or Apache 2.0 most likely]
+
+## Stack
+
+Next.js 15, TypeScript, Postgres + pgvector on Neon, Claude Sonnet 4.6 + Haiku 4.5, OpenAI text-embedding-3-large, Cohere rerank-3, Promptfoo for evals, Vercel for deploy, Tailwind v4.

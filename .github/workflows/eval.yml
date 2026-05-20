@@ -1,0 +1,138 @@
+# cs1-labor-ph — eval gate
+# Drop-in from cs4-evals/examples/ci.yml with cs1-specific paths.
+# See ../../../cs4-evals/examples/README.md for the full setup guide.
+
+name: eval gate
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/embed.ts'
+      - 'src/lib/chunk.ts'
+      - 'src/lib/retrieve.ts'
+      - 'src/lib/synthesize.ts'
+      - 'src/app/api/**'
+      - 'db/**'
+      - 'evals/**'
+      - 'package.json'
+      - 'package-lock.json'
+  schedule:
+    - cron: '0 3 * * *'  # 03:00 UTC nightly
+  workflow_dispatch:
+
+jobs:
+  faithfulness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run eval suite
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_EVAL }}
+        run: |
+          mkdir -p reports
+          npm run eval
+
+      - name: Check faithfulness threshold
+        id: gate
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const report = JSON.parse(fs.readFileSync('reports/eval.json', 'utf8'));
+
+          const faithfulness = report?.results?.stats?.faithfulness?.mean ?? null;
+          const answerRelevance = report?.results?.stats?.answer_relevance?.mean ?? null;
+          const contextPrecision = report?.results?.stats?.context_precision?.mean ?? null;
+          const p95Latency = report?.results?.stats?.latency_ms?.p95 ?? null;
+
+          const THRESHOLD_FAITHFULNESS = 0.85;
+          const THRESHOLD_P95_MS = 1000;
+
+          console.log(`faithfulness:       ${faithfulness} (threshold ≥ ${THRESHOLD_FAITHFULNESS})`);
+          console.log(`answer_relevance:   ${answerRelevance}`);
+          console.log(`context_precision:  ${contextPrecision}`);
+          console.log(`p95_latency_ms:     ${p95Latency} (threshold ≤ ${THRESHOLD_P95_MS})`);
+
+          const out = process.env.GITHUB_OUTPUT;
+          if (out) {
+            fs.appendFileSync(out, `faithfulness=${faithfulness}\n`);
+            fs.appendFileSync(out, `answer_relevance=${answerRelevance}\n`);
+            fs.appendFileSync(out, `context_precision=${contextPrecision}\n`);
+            fs.appendFileSync(out, `p95_latency=${p95Latency}\n`);
+          }
+
+          let failed = false;
+          if (faithfulness === null || faithfulness < THRESHOLD_FAITHFULNESS) {
+            console.error(`BLOCKED: faithfulness ${faithfulness} below ${THRESHOLD_FAITHFULNESS}`);
+            failed = true;
+          }
+          if (p95Latency !== null && p95Latency > THRESHOLD_P95_MS) {
+            console.error(`BLOCKED: P95 latency ${p95Latency}ms above ${THRESHOLD_P95_MS}ms`);
+            failed = true;
+          }
+          if (failed) process.exit(1);
+          EOF
+
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.run_id }}
+          path: reports/eval.json
+          retention-days: 30
+
+      - name: Comment on PR with results
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('reports/eval.json', 'utf8'));
+            const stats = report?.results?.stats ?? {};
+
+            const fmt = (n, digits = 3) =>
+              n === undefined || n === null ? 'n/a' : Number(n).toFixed(digits);
+
+            const faithfulness = stats?.faithfulness?.mean;
+            const answerRelevance = stats?.answer_relevance?.mean;
+            const contextPrecision = stats?.context_precision?.mean;
+            const p95Latency = stats?.latency_ms?.p95;
+
+            const passFail = (val, threshold, op = 'gte') => {
+              if (val === undefined || val === null) return '—';
+              const pass = op === 'gte' ? val >= threshold : val <= threshold;
+              return pass ? '✓' : '✗';
+            };
+
+            const body = `## Eval results
+
+            | Metric | Value | Threshold | Status |
+            |--------|------:|----------:|:------:|
+            | Faithfulness | ${fmt(faithfulness)} | ≥ 0.85 | ${passFail(faithfulness, 0.85, 'gte')} |
+            | Answer relevance | ${fmt(answerRelevance)} | tracked | — |
+            | Context precision | ${fmt(contextPrecision)} | ≥ 0.80 | ${passFail(contextPrecision, 0.80, 'gte')} |
+            | P95 latency | ${fmt(p95Latency, 0)}ms | ≤ 1000ms | ${passFail(p95Latency, 1000, 'lte')} |
+
+            [Full report](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`;
+
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
