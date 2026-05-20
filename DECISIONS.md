@@ -17,10 +17,23 @@ Every non-default choice with the reason. Updated as build proceeds.
 **Trade-off:** External API dependency. BYOK includes a Cohere key.
 
 ### D-003 · Refusal threshold at 0.4 cosine distance
-**Date:** TBD
-**Choice:** If the top retrieved chunk's cosine distance to the query exceeds 0.4, refuse to answer. Return refusal copy with a "this query is outside the corpus" message.
-**Why:** Without this, the model confidently answers from training data on out-of-corpus questions and cites a tangentially related Section. Calibrated by checking 50 out-of-corpus queries; 0.4 catches 47/50 with 2 false refusals on the in-corpus side.
-**Trade-off:** Some genuine but loosely-related queries get refused. The refusal copy points the user to the closest section it did retrieve.
+**Date:** 2026-05-20 (drafted) · 2026-05-22 (recalibrated)
+**Choice:** If the top retrieved chunk's cosine distance to the query exceeds the empirically-calibrated threshold, refuse to answer. Return refusal copy with a "this query is outside the corpus" message and reference the closest section that did retrieve.
+
+**Current value: `REFUSAL_THRESHOLD = 0.58`** in `src/lib/refuse.ts`.
+
+**Original rationale (SUPERSEDED 2026-05-22):** "Calibrated by checking 50 out-of-corpus queries; 0.4 catches 47/50 with 2 false refusals on the in-corpus side." That 50-query calibration set never actually existed. The 0.4 number was scaffold-time guesswork by Cowork. See R-001.
+
+**Empirical calibration (2026-05-22):**
+- Probe count: 20 queries across `evals/v1.jsonl` + `evals/v0-candidates.jsonl`
+- Subsets: 12 in_corpus, 4 out_of_corpus, 3 tagalog_code_switched, 1 adversarial
+- Should-answer distance distribution (n=16): min 0.210, median 0.399, mean 0.401, max 0.556
+- Should-refuse distance distribution (n=4): min 0.582, median 0.732, mean 0.691, max 0.760
+- F1-optimal threshold = **0.58** (perfect separation: 0/16 false refusals, 0/4 missed refusals, F1=1.000)
+- At the old 0.40 threshold: F1=0.533, precision=0.364, false refusals = 7/16 in-corpus queries mis-refused
+- The full report lives at `evals/calibration-report.md` with ASCII histograms
+
+**Trade-off:** With only 4 out-of-corpus probes and 16 in-corpus, the calibration has wide confidence bands. cs4's nightly eval over the full 100-query labelled set in W2 will be the real calibration; 0.58 is the best we have today. The threshold should be re-swept whenever (a) v1.jsonl grows past 50 queries, (b) the embedding model changes, or (c) the corpus adds a new `source_type`.
 
 ## Embedding model
 
@@ -116,11 +129,18 @@ Every non-default choice with the reason. Updated as build proceeds.
 **Why:** XML tags are Anthropic's recommended structure for context blocks because Claude was trained to attend to them. The disclaimer footer satisfies cs1's anti-pattern rule against legal advice (cs1 CLAUDE.md). Post-hoc citation filtering catches hallucinated citations cheaply; cs4's faithfulness eval gates the residue. Inline `[Article N]` markers in the answer text let cs5's UI highlight citations without a separate API call.
 **Trade-off:** The post-hoc filter drops citations that don't exactly match a retrieved chunk's label, which means Claude has to use the exact format the corpus stores (e.g. "Article 87" not "Art. 87"). The system prompt is explicit about this. If the model insists on alternative forms in practice, the filter becomes a fuzzy match (Levenshtein ≤ 2) rather than equality.
 
+### D-017 · BM25 tsquery: OR-joined tokens with manual stop-word filter
+**Date:** 2026-05-22
+**Choice:** `src/lib/retrieve.ts` builds the BM25 tsquery in TypeScript as an OR-joined token list (`'token1 | token2 | …'`) with a manual stop-word list, then passes it to Postgres `to_tsquery('simple', $2)`. Does NOT use `plainto_tsquery` or `websearch_to_tsquery`.
+**Why:** D-008 locked the tsvector config to `'simple'` for code-switched Tagalog/English support. `'simple'` does not drop stop words, so `plainto_tsquery('simple', 'How long is meal break under the Labor Code?')` produces `'how' & 'long' & 'is' & 'meal' & 'break' & 'under' & 'the' & 'labor' & 'code'`, which requires ALL nine tokens to appear in a single chunk. No chunk in the PD 442 corpus has all nine. Result: BM25 leg returned zero hits on natural-language queries, killing the hybrid retrieval. Switching to OR-joined tokens with a stop-word filter restores the lexical leg: chunks matching any meaningful token rank by `ts_rank_cd`, and the RRF fusion combines them with the vector leg.
+**Why a manual stop-word list and not the 'english' config:** D-008 ruled out 'english' because it stems aggressively ("leaves" → "leav") and drops Tagalog particles. The manual stop-word list at the query layer keeps the corpus-side `'simple'` indexing intact while preventing BM25 from being dominated by tokens like "the", "is", "labor", "code". Common-domain words like "labor", "code", "law", "philippine" are explicitly added to the stop list because they appear in nearly every chunk.
+**Trade-off:** The stop-word list is hand-maintained and English-centric. Tagalog particles that should be filtered (e.g. "ang", "ng", "yung") are not in the list yet; add them as Tagalog queries surface real over-fragmentation. Maintainers tempted to "just switch to plainto_tsquery for simplicity" should re-read this entry and D-008 first.
+
 ## Regressions caught in CI
 
-### R-001 · [example shape, fill with real catch]
-**Date:** TBD
-**What happened:** Switched embedding model X → Y. Faithfulness dropped Z → W on Q% of the labelled set.
-**Detection:** GitHub Actions CI eval gate.
-**Mitigation:** Reverted to X. Opened issue #N to investigate the failure mode.
-**Lesson:** [fill]
+### R-001 · Scaffolded refusal threshold vs empirical reality
+**Date:** 2026-05-22
+**What happened:** D-003 was drafted at scaffold time with the rationale "0.4 catches 47/50 out-of-corpus queries with 2 false refusals" and `REFUSAL_THRESHOLD = 0.4`. That 50-query calibration set never actually existed; the number was intuition framed as fact. When the retrieval libs landed (Day 3, `02f50a3`), CLI smoke tests surfaced false refusals on in-corpus queries with distances right around 0.41 (e.g. "How long is meal break under the Labor Code?" refused at 0.4093 despite returning the correct Article 85 at rank 1). Day 4's empirical calibration over 20 labelled queries (`evals/calibration-report.md`) recommended 0.58. The "right" number was off from the scaffolded number by 45% (0.40 → 0.58); at the old threshold, the eval F1 on the refusal task would have been 0.533 instead of 1.000.
+**Detection:** Not caught by CI (no eval gate wired yet); caught by `src/cli/calibrate-threshold.ts` run manually as the first item of Day 4. The gate `evals/promptfooconfig.yaml` plus a GitHub Action would have caught this on first run if it had existed.
+**Mitigation:** Recalibrated to 0.58 (D-003 amendment, this session). Logged the calibration script as the authoritative way to set future thresholds.
+**Lesson:** **Run the data before shipping a number.** This regression is not a coding bug; it's a discipline failure. Any constant in DECISIONS.md that carries a "calibrated by …" rationale should be derivable from a script that anyone can re-run. If the script doesn't exist, the calibration claim doesn't either. Going forward: scaffold constants get a `TBD/empirical` placeholder until a calibrate script lands; the calibrate script is the source of truth.

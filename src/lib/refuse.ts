@@ -1,6 +1,6 @@
-import type { RefusalDecision, RetrievalResult } from './types.js';
+import type { RefusalDecision, RetrievalResult } from './types';
 
-export const REFUSAL_THRESHOLD = 0.4;
+export const REFUSAL_THRESHOLD = 0.58;
 
 const COPY_NO_RESULTS =
   'This question appears to be outside the labor-law corpus this system covers ' +

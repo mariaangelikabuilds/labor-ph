@@ -4,7 +4,7 @@ import type {
   RetrievedChunk,
   SynthesisOptions,
   SynthesisResult,
-} from './types.js';
+} from './types';
 
 const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const DEFAULT_MAX_TOKENS = 800;

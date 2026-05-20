@@ -1,11 +1,11 @@
-import { getPool } from './db.js';
-import { embedTexts, vectorLiteral } from './embed.js';
+import { getPool } from './db';
+import { embedTexts, vectorLiteral } from './embed';
 import RENUMBERING_MAP from './renumbering.json' with { type: 'json' };
 import type {
   RetrievalOptions,
   RetrievalResult,
   RetrievedChunk,
-} from './types.js';
+} from './types';
 
 const DEFAULT_TOP_K = 6;
 const DEFAULT_POOL = 30;

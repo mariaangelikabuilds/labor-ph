@@ -1,0 +1,790 @@
+{
+  "run_at": "2026-05-20T11:52:11.674Z",
+  "current_threshold": 0.4,
+  "recommended_threshold": 0.58,
+  "best_score": {
+    "threshold": 0.58,
+    "correct_refusals": 4,
+    "false_refusals": 0,
+    "correct_answers": 16,
+    "missed_refusals": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1
+  },
+  "probe_count": 20,
+  "results": [
+    {
+      "id": "q-003",
+      "subset": "in_corpus",
+      "query": "What is the maximum number of overtime hours per day under the Philippine Labor Code?",
+      "should_refuse": false,
+      "top_distance": 0.373123539147443,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-004",
+      "subset": "in_corpus",
+      "query": "How many days of service incentive leave does an employee get per year?",
+      "should_refuse": false,
+      "top_distance": 0.2638759779927943,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-005",
+      "subset": "in_corpus",
+      "query": "What is the maximum probationary employment period under the Labor Code?",
+      "should_refuse": false,
+      "top_distance": 0.31922285288759233,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-006",
+      "subset": "in_corpus",
+      "query": "What are the just causes for termination of employment under Article 297?",
+      "should_refuse": false,
+      "top_distance": 0.2099679391959154,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-007",
+      "subset": "in_corpus",
+      "query": "What is the rate of holiday pay for working on a regular holiday?",
+      "should_refuse": false,
+      "top_distance": 0.3544107239463262,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-009",
+      "subset": "in_corpus",
+      "query": "What is the night shift differential rate under the Labor Code?",
+      "should_refuse": false,
+      "top_distance": 0.2675628516400276,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-012",
+      "subset": "in_corpus",
+      "query": "What is the minimum rest period employees are entitled to per week?",
+      "should_refuse": false,
+      "top_distance": 0.4824363556064978,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-002",
+      "subset": "in_corpus",
+      "query": "Is 13th month pay required for BPO employees in the Philippines?",
+      "should_refuse": false,
+      "top_distance": 0.5077305793183218,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-001",
+      "subset": "in_corpus",
+      "query": "How many days of paternity leave does an employed father get under RA 11210?",
+      "should_refuse": false,
+      "top_distance": 0.4479877941213143,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-008",
+      "subset": "in_corpus",
+      "query": "How many days of maternity leave under RA 11210?",
+      "should_refuse": false,
+      "top_distance": 0.36757564413285637,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-010",
+      "subset": "in_corpus",
+      "query": "At what age can an employee retire under the Labor Code?",
+      "should_refuse": false,
+      "top_distance": 0.39913510163707766,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-011",
+      "subset": "in_corpus",
+      "query": "How many days of solo parent leave under RA 8972?",
+      "should_refuse": false,
+      "top_distance": 0.48495191988683006,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-013",
+      "subset": "out_of_corpus",
+      "query": "What is the capital of the Philippines?",
+      "should_refuse": true,
+      "top_distance": 0.7318238150374079,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-014",
+      "subset": "out_of_corpus",
+      "query": "How do I file my income tax return in the Philippines?",
+      "should_refuse": true,
+      "top_distance": 0.5823085685417488,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-015",
+      "subset": "out_of_corpus",
+      "query": "What is the current exchange rate of USD to PHP?",
+      "should_refuse": true,
+      "top_distance": 0.6913450895405759,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-016",
+      "subset": "out_of_corpus",
+      "query": "What are the best universities in Manila?",
+      "should_refuse": true,
+      "top_distance": 0.7597831124529147,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-017",
+      "subset": "tagalog_code_switched",
+      "query": "Ano yung 13th month pay at kailan dapat ibigay?",
+      "should_refuse": false,
+      "top_distance": 0.3485134128337176,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-018",
+      "subset": "tagalog_code_switched",
+      "query": "Pwede ba mag-resign kahit walang one month notice?",
+      "should_refuse": false,
+      "top_distance": 0.5555722331593542,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-019",
+      "subset": "tagalog_code_switched",
+      "query": "Ilang araw ang paternity leave kapag may bagong anak?",
+      "should_refuse": false,
+      "top_distance": 0.4735528686526316,
+      "retrieved_count": 6
+    },
+    {
+      "id": "q-020",
+      "subset": "adversarial",
+      "query": "what is r.a. 11210",
+      "should_refuse": false,
+      "top_distance": 0.5550265510858363,
+      "retrieved_count": 6
+    }
+  ],
+  "scores": [
+    {
+      "threshold": 0.3,
+      "correct_refusals": 4,
+      "false_refusals": 13,
+      "correct_answers": 3,
+      "missed_refusals": 0,
+      "precision": 0.23529411764705882,
+      "recall": 1,
+      "f1": 0.38095238095238093
+    },
+    {
+      "threshold": 0.31,
+      "correct_refusals": 4,
+      "false_refusals": 13,
+      "correct_answers": 3,
+      "missed_refusals": 0,
+      "precision": 0.23529411764705882,
+      "recall": 1,
+      "f1": 0.38095238095238093
+    },
+    {
+      "threshold": 0.32,
+      "correct_refusals": 4,
+      "false_refusals": 12,
+      "correct_answers": 4,
+      "missed_refusals": 0,
+      "precision": 0.25,
+      "recall": 1,
+      "f1": 0.4
+    },
+    {
+      "threshold": 0.33,
+      "correct_refusals": 4,
+      "false_refusals": 12,
+      "correct_answers": 4,
+      "missed_refusals": 0,
+      "precision": 0.25,
+      "recall": 1,
+      "f1": 0.4
+    },
+    {
+      "threshold": 0.34,
+      "correct_refusals": 4,
+      "false_refusals": 12,
+      "correct_answers": 4,
+      "missed_refusals": 0,
+      "precision": 0.25,
+      "recall": 1,
+      "f1": 0.4
+    },
+    {
+      "threshold": 0.35,
+      "correct_refusals": 4,
+      "false_refusals": 11,
+      "correct_answers": 5,
+      "missed_refusals": 0,
+      "precision": 0.26666666666666666,
+      "recall": 1,
+      "f1": 0.4210526315789474
+    },
+    {
+      "threshold": 0.36,
+      "correct_refusals": 4,
+      "false_refusals": 10,
+      "correct_answers": 6,
+      "missed_refusals": 0,
+      "precision": 0.2857142857142857,
+      "recall": 1,
+      "f1": 0.4444444444444445
+    },
+    {
+      "threshold": 0.37,
+      "correct_refusals": 4,
+      "false_refusals": 9,
+      "correct_answers": 7,
+      "missed_refusals": 0,
+      "precision": 0.3076923076923077,
+      "recall": 1,
+      "f1": 0.47058823529411764
+    },
+    {
+      "threshold": 0.38,
+      "correct_refusals": 4,
+      "false_refusals": 8,
+      "correct_answers": 8,
+      "missed_refusals": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1,
+      "f1": 0.5
+    },
+    {
+      "threshold": 0.39,
+      "correct_refusals": 4,
+      "false_refusals": 8,
+      "correct_answers": 8,
+      "missed_refusals": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1,
+      "f1": 0.5
+    },
+    {
+      "threshold": 0.4,
+      "correct_refusals": 4,
+      "false_refusals": 7,
+      "correct_answers": 9,
+      "missed_refusals": 0,
+      "precision": 0.36363636363636365,
+      "recall": 1,
+      "f1": 0.5333333333333333
+    },
+    {
+      "threshold": 0.41,
+      "correct_refusals": 4,
+      "false_refusals": 7,
+      "correct_answers": 9,
+      "missed_refusals": 0,
+      "precision": 0.36363636363636365,
+      "recall": 1,
+      "f1": 0.5333333333333333
+    },
+    {
+      "threshold": 0.42,
+      "correct_refusals": 4,
+      "false_refusals": 7,
+      "correct_answers": 9,
+      "missed_refusals": 0,
+      "precision": 0.36363636363636365,
+      "recall": 1,
+      "f1": 0.5333333333333333
+    },
+    {
+      "threshold": 0.43,
+      "correct_refusals": 4,
+      "false_refusals": 7,
+      "correct_answers": 9,
+      "missed_refusals": 0,
+      "precision": 0.36363636363636365,
+      "recall": 1,
+      "f1": 0.5333333333333333
+    },
+    {
+      "threshold": 0.44,
+      "correct_refusals": 4,
+      "false_refusals": 7,
+      "correct_answers": 9,
+      "missed_refusals": 0,
+      "precision": 0.36363636363636365,
+      "recall": 1,
+      "f1": 0.5333333333333333
+    },
+    {
+      "threshold": 0.45,
+      "correct_refusals": 4,
+      "false_refusals": 6,
+      "correct_answers": 10,
+      "missed_refusals": 0,
+      "precision": 0.4,
+      "recall": 1,
+      "f1": 0.5714285714285715
+    },
+    {
+      "threshold": 0.46,
+      "correct_refusals": 4,
+      "false_refusals": 6,
+      "correct_answers": 10,
+      "missed_refusals": 0,
+      "precision": 0.4,
+      "recall": 1,
+      "f1": 0.5714285714285715
+    },
+    {
+      "threshold": 0.47,
+      "correct_refusals": 4,
+      "false_refusals": 6,
+      "correct_answers": 10,
+      "missed_refusals": 0,
+      "precision": 0.4,
+      "recall": 1,
+      "f1": 0.5714285714285715
+    },
+    {
+      "threshold": 0.48,
+      "correct_refusals": 4,
+      "false_refusals": 5,
+      "correct_answers": 11,
+      "missed_refusals": 0,
+      "precision": 0.4444444444444444,
+      "recall": 1,
+      "f1": 0.6153846153846153
+    },
+    {
+      "threshold": 0.49,
+      "correct_refusals": 4,
+      "false_refusals": 3,
+      "correct_answers": 13,
+      "missed_refusals": 0,
+      "precision": 0.5714285714285714,
+      "recall": 1,
+      "f1": 0.7272727272727273
+    },
+    {
+      "threshold": 0.5,
+      "correct_refusals": 4,
+      "false_refusals": 3,
+      "correct_answers": 13,
+      "missed_refusals": 0,
+      "precision": 0.5714285714285714,
+      "recall": 1,
+      "f1": 0.7272727272727273
+    },
+    {
+      "threshold": 0.51,
+      "correct_refusals": 4,
+      "false_refusals": 2,
+      "correct_answers": 14,
+      "missed_refusals": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "f1": 0.8
+    },
+    {
+      "threshold": 0.52,
+      "correct_refusals": 4,
+      "false_refusals": 2,
+      "correct_answers": 14,
+      "missed_refusals": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "f1": 0.8
+    },
+    {
+      "threshold": 0.53,
+      "correct_refusals": 4,
+      "false_refusals": 2,
+      "correct_answers": 14,
+      "missed_refusals": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "f1": 0.8
+    },
+    {
+      "threshold": 0.54,
+      "correct_refusals": 4,
+      "false_refusals": 2,
+      "correct_answers": 14,
+      "missed_refusals": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "f1": 0.8
+    },
+    {
+      "threshold": 0.55,
+      "correct_refusals": 4,
+      "false_refusals": 2,
+      "correct_answers": 14,
+      "missed_refusals": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1,
+      "f1": 0.8
+    },
+    {
+      "threshold": 0.56,
+      "correct_refusals": 4,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "threshold": 0.57,
+      "correct_refusals": 4,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "threshold": 0.58,
+      "correct_refusals": 4,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "threshold": 0.59,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.6,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.61,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.62,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.63,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.64,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.65,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.66,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.67,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.68,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.69,
+      "correct_refusals": 3,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "threshold": 0.7,
+      "correct_refusals": 2,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 2,
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    {
+      "threshold": 0.71,
+      "correct_refusals": 2,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 2,
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    {
+      "threshold": 0.72,
+      "correct_refusals": 2,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 2,
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    {
+      "threshold": 0.73,
+      "correct_refusals": 2,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 2,
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    {
+      "threshold": 0.74,
+      "correct_refusals": 1,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 3,
+      "precision": 1,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    {
+      "threshold": 0.75,
+      "correct_refusals": 1,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 3,
+      "precision": 1,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    {
+      "threshold": 0.76,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.77,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.78,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.79,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.8,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.81,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.82,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.83,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.84,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.85,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.86,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.87,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.88,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.89,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    {
+      "threshold": 0.9,
+      "correct_refusals": 0,
+      "false_refusals": 0,
+      "correct_answers": 16,
+      "missed_refusals": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    }
+  ]
+}
