@@ -103,6 +103,7 @@ export async function synthesize(
   const res = await getClient().messages.create({
     model,
     max_tokens: maxTokens,
+    temperature: 0,
     system: SYSTEM_PROMPT,
     messages: [{ role: 'user', content: userPrompt }],
   });

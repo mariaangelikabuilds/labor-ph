@@ -1,0 +1,27 @@
+{
+  "run_id": "eval-TTm-2026-05-20T13:09:44",
+  "run_at": "2026-05-20T21:11:04.497018",
+  "v1_size": 8,
+  "commit": "148ad8e (pre-day-5)",
+  "config": "evals/promptfooconfig.yaml",
+  "metrics": {
+    "passed": 8,
+    "total": 8,
+    "refusal_correctness_mean": 1,
+    "must_contain_mean": 1,
+    "must_not_contain_mean": 1,
+    "context_precision_mean": 1,
+    "latency_ms_p50": 8178,
+    "latency_ms_p95": 10955,
+    "latency_ms_mean": 7786,
+    "cost_usd_total": 0.0769,
+    "cost_usd_per_query": 0.0096
+  },
+  "subsets": {
+    "in_corpus": 8,
+    "out_of_corpus": 0,
+    "tagalog_code_switched": 0,
+    "adversarial": 0
+  },
+  "notes": "First real eval run after promptfooconfig fixes (loader shape, context.metadata path, latency threshold bump, reason fields). All 8 v1 entries are in_corpus subset; refusal/Tagalog/adversarial not yet promoted."
+}

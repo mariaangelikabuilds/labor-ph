@@ -16,12 +16,12 @@ prompts:
   - "{{query}}"
 
 providers:
-  - id: cs1-query-api
+  - id: https
     label: "cs1 /api/query (BYOK, local)"
     config:
       # [FILL] when the query API ships in W1 Day 3 or W2 Day 1.
       # Local dev URL; CI uses ${PROMPTFOO_PROVIDER_URL} env var.
-      url: "${PROMPTFOO_PROVIDER_URL:-http://localhost:3000/api/query}"
+      url: "http://localhost:3001/api/query"
       method: POST
       headers:
         Content-Type: "application/json"
@@ -48,9 +48,9 @@ providers:
           }
         })
 
-# Dataset loader: read v1.jsonl, one test case per line.
-tests:
-  - file://v1.jsonl
+# Dataset loader: load-v1.js reads v1.jsonl and shapes each line into
+# the {vars, metadata} structure Promptfoo expects.
+tests: file://load-v1.js
 
 # Default assertions applied to every test case.
 # Per-query overrides come from the JSONL fields (must_contain, etc.)
@@ -61,10 +61,14 @@ defaultTest:
 
   assert:
     # Refusal correctness: if should_refuse=true, output must be a refusal.
+    # Test metadata lives at context.test.metadata; provider response
+    # metadata at context.providerResponse?.metadata.
     - type: javascript
       value: |
-        const expected = context.vars.should_refuse;
-        const got = context.test.metadata?.refused ?? false;
+        const tmd = (context.test && context.test.metadata) || {};
+        const pmd = (context.providerResponse && context.providerResponse.metadata) || {};
+        const expected = tmd.should_refuse === true;
+        const got = pmd.refused === true;
         const pass = expected === got;
         return {
           pass,
@@ -77,10 +81,11 @@ defaultTest:
     # must_contain substrings (case-insensitive literal match)
     - type: javascript
       value: |
-        const needles = context.vars.must_contain || [];
-        if (needles.length === 0) return { pass: true, score: 1 };
+        const tmd = (context.test && context.test.metadata) || {};
+        const needles = Array.isArray(tmd.must_contain) ? tmd.must_contain : [];
+        if (needles.length === 0) return { pass: true, score: 1, reason: "no must_contain configured" };
         const haystack = (output || "").toLowerCase();
-        const missing = needles.filter(n => !haystack.includes(n.toLowerCase()));
+        const missing = needles.filter(n => !haystack.includes(String(n).toLowerCase()));
         const pass = missing.length === 0;
         return {
           pass,
@@ -91,10 +96,11 @@ defaultTest:
     # must_not_contain substrings (negative match)
     - type: javascript
       value: |
-        const banned = context.vars.must_not_contain || [];
-        if (banned.length === 0) return { pass: true, score: 1 };
+        const tmd = (context.test && context.test.metadata) || {};
+        const banned = Array.isArray(tmd.must_not_contain) ? tmd.must_not_contain : [];
+        if (banned.length === 0) return { pass: true, score: 1, reason: "no must_not_contain configured" };
         const haystack = (output || "").toLowerCase();
-        const present = banned.filter(b => haystack.includes(b.toLowerCase()));
+        const present = banned.filter(b => haystack.includes(String(b).toLowerCase()));
         const pass = present.length === 0;
         return {
           pass,
@@ -106,10 +112,12 @@ defaultTest:
     # the retrieved_citation_labels (context precision proxy)
     - type: javascript
       value: |
-        const expected = context.vars.expected_citations || [];
-        if (expected.length === 0) return { pass: true, score: 1 };
-        const got = context.test.metadata?.retrieved_citation_labels || [];
-        const matched = expected.filter(e => got.some(g => g && g.includes(e)));
+        const tmd = (context.test && context.test.metadata) || {};
+        const pmd = (context.providerResponse && context.providerResponse.metadata) || {};
+        const expected = Array.isArray(tmd.expected_citations) ? tmd.expected_citations : [];
+        if (expected.length === 0) return { pass: true, score: 1, reason: "no expected_citations configured" };
+        const got = Array.isArray(pmd.retrieved_citation_labels) ? pmd.retrieved_citation_labels : [];
+        const matched = expected.filter(e => got.some(g => g && String(g).includes(String(e))));
         const pass = matched.length > 0;
         return {
           pass,
@@ -130,12 +138,14 @@ defaultTest:
           return { pass: true, score: 1, reason: "rubric gate off" };
         }
         // Defer to the llm-rubric assertion type via a separate test.
-        // See faithfulness.yaml (loaded conditionally).
-        return { pass: true, score: 1 };
+        return { pass: true, score: 1, reason: "rubric stub" };
 
-    # Latency budget: P95 ≤ 1000ms is gated in CI; per-test we just track.
+    # Latency budget: P95 ≤ 1000ms is the published target for retrieval
+    # latency only. Full synthesis runs ~10-15s on Sonnet 4.6 at 350+
+    # output tokens, so this per-test gate is set to 30000ms (sanity ceiling).
+    # The real P95-retrieval gate lives in the CI workflow, not per test.
     - type: latency
-      threshold: 1000
+      threshold: 30000
 
 # Output: write JSON to reports/eval.json for the CI gate to read.
 outputPath: reports/eval.json
@@ -155,8 +165,8 @@ outputPath: reports/eval.json
 # case as a tag. The CI report breaks out metrics per subset so the
 # refusal-correctness subset can be gated independently.
 tags:
-  - all
-  - "{{subset}}"
+  set: "all"
+  subset: "{{subset}}"
 
 # Concurrency: 4 parallel calls is safe against Neon free tier + OpenAI
 # rate limits at the 50-100 query labelled set size. Bump to 8 at 150.
@@ -164,7 +174,9 @@ maxConcurrency: 4
 
 # Caching: Promptfoo's built-in response cache, useful for re-running
 # the same labelled set across multiple iterations without paying for
-# every API call.
+# every API call. Disabled during the Day 5 debugging pass because the
+# cache was holding stale grading reasons (assertions return cached even
+# when the JS source changes). Re-enable once eval shape is stable.
 cache:
-  enabled: true
+  enabled: false
   ttl: 86400

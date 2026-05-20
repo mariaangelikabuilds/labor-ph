@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# eval artifacts — ephemeral, regenerated on every run.
+# Persistent eval history lives in evals/runs/ instead.
+/reports/

@@ -11,7 +11,8 @@
     "db:multi-verify": "tsx db/multi-source-verify.ts",
     "ingest": "tsx src/cli/ingest.ts",
     "ask": "tsx src/cli/ask.ts",
-    "calibrate-threshold": "tsx src/cli/calibrate-threshold.ts"
+    "calibrate-threshold": "tsx src/cli/calibrate-threshold.ts",
+    "eval": "promptfoo eval -c evals/promptfooconfig.yaml --output reports/eval.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.97.1",
@@ -32,6 +33,7 @@
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "promptfoo": "^0.121.11",
     "tailwindcss": "^4",
     "tsx": "^4.22.3",
     "typescript": "^5"

@@ -1,0 +1,42 @@
+{
+  "run_id": "eval-XNL-2026-05-20T13:28:53",
+  "run_at": "2026-05-20T21:30:00.712657",
+  "v1_size": 12,
+  "metrics": {
+    "passed": 10,
+    "total": 12,
+    "pass_rate": 0.8333333333333334,
+    "refusal_correctness_mean": 1,
+    "must_contain_mean": 1,
+    "must_not_contain_mean": 1,
+    "context_precision_mean": 0.8055555555555556,
+    "latency_ms_p50": 8518,
+    "latency_ms_p95": 9995,
+    "latency_ms_mean": 8280.833333333334,
+    "cost_usd_total": 0.1158,
+    "cost_usd_per_query": 0.0096
+  },
+  "subsets": {
+    "in_corpus": 8,
+    "out_of_corpus": 0,
+    "tagalog_code_switched": 3,
+    "adversarial": 1
+  },
+  "known_failures": [
+    {
+      "id": "q-019",
+      "subset": "tagalog_code_switched",
+      "reasons": [
+        "no expected citations retrieved (expected: RA 11210; got: Article 133, Section 8, Section 9, Section 7, Article 95, Section 2)"
+      ]
+    },
+    {
+      "id": "q-020",
+      "subset": "adversarial",
+      "reasons": [
+        "no expected citations retrieved (expected: RA 11210; got: Section 699, Article 11, Section 40, Article 209)"
+      ]
+    }
+  ],
+  "notes": "Final Day 5 run. v1.jsonl at 12 entries. q-019/q-020 fail on RA 11210 expected_citations because the OG PDF is scanned (D-013); promotion of RA queries unlocks when OCR lands. Synthesis temperature lowered to 0 for deterministic substring assertions. All 4 metrics weighted means computed over the 12 tests."
+}
