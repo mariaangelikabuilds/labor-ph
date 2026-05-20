@@ -102,6 +102,20 @@ Every non-default choice with the reason. Updated as build proceeds.
 **Why:** Velocity over completeness. RA 10361 is also a commonly-queried law and exercises the multi-source pipeline. The retirement-pay query is one of 100 in the eventual labelled set; blocking the whole Day 2 on it is the wrong trade.
 **Trade-off:** Eval coverage for retirement-related queries is zero until RA 7641 is sourced. Flagged for follow-up.
 
+## Retrieval and synthesis
+
+### D-015 · RRF fusion in SQL, not application code
+**Date:** 2026-05-22
+**Choice:** `src/lib/retrieve.ts` fuses vector and BM25 candidates inside a single SQL query using CTEs (`vector_hits`, `bm25_hits`) and a `LEFT JOIN` on chunk id. RRF formula is the literal SQL expression `COALESCE(1.0 / (60 + v.rank), 0) + COALESCE(1.0 / (60 + b.rank), 0)`. One DB round-trip total.
+**Why:** The P95 first-token latency budget per cs1's eval thresholds is 800ms. Two sequential `SELECT`s followed by a hash-merge in Node would burn 60-120ms of round-trip overhead and add a serialization step. Postgres window functions are the natural primitive for rank-aware joins, and pgvector's `<=>` operator plus tsvector's `ts_rank_cd` both expose ranks cheaply. The fused SQL is the right seam.
+**Trade-off:** The query is denser than a hand-rolled JS merge would be. Mitigated by extracting the CTE block into a named template string with column-comment lines, and by the fact that this is the only retrieval call in the system (no risk of "different SQL drift" across call sites).
+
+### D-016 · Synthesis prompt shape: XML-tagged chunks + footer-mandated disclaimer
+**Date:** 2026-05-22
+**Choice:** `src/lib/synthesize.ts` builds a user prompt with retrieved chunks wrapped in `<retrieved><chunk index="N" citation="..." source="...">...</chunk></retrieved>` and uses a system prompt that mandates a verbatim disclaimer footer: `"This is retrieval over the official text. For legal advice, consult a lawyer."` Citations are extracted post-hoc by regex (`/\[([^\]]+)\]/g`) and filtered against the actual `citation_label` values of the retrieved chunks, so the model cannot fabricate citations that don't trace back to a real chunk.
+**Why:** XML tags are Anthropic's recommended structure for context blocks because Claude was trained to attend to them. The disclaimer footer satisfies cs1's anti-pattern rule against legal advice (cs1 CLAUDE.md). Post-hoc citation filtering catches hallucinated citations cheaply; cs4's faithfulness eval gates the residue. Inline `[Article N]` markers in the answer text let cs5's UI highlight citations without a separate API call.
+**Trade-off:** The post-hoc filter drops citations that don't exactly match a retrieved chunk's label, which means Claude has to use the exact format the corpus stores (e.g. "Article 87" not "Art. 87"). The system prompt is explicit about this. If the model insists on alternative forms in practice, the filter becomes a fuzzy match (Levenshtein ≤ 2) rather than equality.
+
 ## Regressions caught in CI
 
 ### R-001 · [example shape, fill with real catch]

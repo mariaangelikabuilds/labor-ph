@@ -9,9 +9,11 @@
     "db:migrate": "tsx db/migrate.ts",
     "db:verify": "tsx db/verify.ts",
     "db:multi-verify": "tsx db/multi-source-verify.ts",
-    "ingest": "tsx src/cli/ingest.ts"
+    "ingest": "tsx src/cli/ingest.ts",
+    "ask": "tsx src/cli/ask.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.97.1",
     "cheerio": "^1.2.0",
     "dotenv": "^17.4.2",
     "js-tiktoken": "^1.0.21",

@@ -22,7 +22,7 @@ async function run() {
   const parser = new PDFParse({ data: new Uint8Array(bytes) });
   try {
     const info = await parser.getInfo();
-    console.log(`pages: ${info.numPages}, info:`, info.info ?? {});
+    console.log(`pages: ${(info as { numPages?: number }).numPages}, info:`, info.info ?? {});
 
     const text = await parser.getText();
     console.log(`text result keys:`, Object.keys(text));

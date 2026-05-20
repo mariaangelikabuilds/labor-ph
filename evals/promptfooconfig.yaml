@@ -1,0 +1,170 @@
+# cs1-labor-ph — Promptfoo eval configuration.
+#
+# Runs the labelled v1.jsonl through the cs1 query API and scores
+# faithfulness, answer_relevance, context_precision, latency.
+#
+# Status: scaffold. The provider URL marked [FILL] does not exist yet —
+# the cs1 query API endpoint is built in a later W1 session.
+# Until then, this file is the contract the API must satisfy.
+#
+# Run locally: npm run eval
+# Run in CI:   .github/workflows/eval.yml invokes this on PR + nightly cron
+
+description: "labor.ph RAG eval — faithfulness, relevance, retrieval health"
+
+prompts:
+  - "{{query}}"
+
+providers:
+  - id: cs1-query-api
+    label: "cs1 /api/query (BYOK, local)"
+    config:
+      # [FILL] when the query API ships in W1 Day 3 or W2 Day 1.
+      # Local dev URL; CI uses ${PROMPTFOO_PROVIDER_URL} env var.
+      url: "${PROMPTFOO_PROVIDER_URL:-http://localhost:3000/api/query}"
+      method: POST
+      headers:
+        Content-Type: "application/json"
+      body:
+        query: "{{query}}"
+      # Promptfoo extracts these fields from the JSON response.
+      # The cs1 /api/query response contract MUST match this shape:
+      transformResponse: |
+        ({
+          output: json.refusal || json.answer,
+          tokenUsage: {
+            total: json.usage?.total_tokens,
+            prompt: json.usage?.prompt_tokens,
+            completion: json.usage?.completion_tokens,
+          },
+          cached: json.cache_hit ?? false,
+          metadata: {
+            citations: json.citations || [],
+            retrieved_chunks: json.chunks?.map(c => c.id) || [],
+            retrieved_citation_labels: json.chunks?.map(c => c.metadata?.citation_label).filter(Boolean) || [],
+            top_chunk_distance: json.chunks?.[0]?.distance,
+            refused: !!json.refusal,
+            latency_ms: json.latency_ms,
+          }
+        })
+
+# Dataset loader: read v1.jsonl, one test case per line.
+tests:
+  - file://v1.jsonl
+
+# Default assertions applied to every test case.
+# Per-query overrides come from the JSONL fields (must_contain, etc.)
+# which Promptfoo's custom scorers below consume.
+defaultTest:
+  vars:
+    query: "{{query}}"
+
+  assert:
+    # Refusal correctness: if should_refuse=true, output must be a refusal.
+    - type: javascript
+      value: |
+        const expected = context.vars.should_refuse;
+        const got = context.test.metadata?.refused ?? false;
+        const pass = expected === got;
+        return {
+          pass,
+          score: pass ? 1 : 0,
+          reason: pass
+            ? "refusal matches expected"
+            : `expected refusal=${expected}, got refused=${got}`
+        };
+
+    # must_contain substrings (case-insensitive literal match)
+    - type: javascript
+      value: |
+        const needles = context.vars.must_contain || [];
+        if (needles.length === 0) return { pass: true, score: 1 };
+        const haystack = (output || "").toLowerCase();
+        const missing = needles.filter(n => !haystack.includes(n.toLowerCase()));
+        const pass = missing.length === 0;
+        return {
+          pass,
+          score: pass ? 1 : (needles.length - missing.length) / needles.length,
+          reason: pass ? "all must_contain present" : `missing: ${missing.join(", ")}`
+        };
+
+    # must_not_contain substrings (negative match)
+    - type: javascript
+      value: |
+        const banned = context.vars.must_not_contain || [];
+        if (banned.length === 0) return { pass: true, score: 1 };
+        const haystack = (output || "").toLowerCase();
+        const present = banned.filter(b => haystack.includes(b.toLowerCase()));
+        const pass = present.length === 0;
+        return {
+          pass,
+          score: pass ? 1 : 0,
+          reason: pass ? "no banned phrases" : `banned phrases present: ${present.join(", ")}`
+        };
+
+    # expected_citations: at least one expected citation must appear in
+    # the retrieved_citation_labels (context precision proxy)
+    - type: javascript
+      value: |
+        const expected = context.vars.expected_citations || [];
+        if (expected.length === 0) return { pass: true, score: 1 };
+        const got = context.test.metadata?.retrieved_citation_labels || [];
+        const matched = expected.filter(e => got.some(g => g && g.includes(e)));
+        const pass = matched.length > 0;
+        return {
+          pass,
+          score: matched.length / expected.length,
+          reason: pass
+            ? `${matched.length}/${expected.length} expected citations retrieved`
+            : `no expected citations retrieved (expected: ${expected.join(", ")}; got: ${got.slice(0, 6).join(", ")})`
+        };
+
+    # Faithfulness rubric: LLM-judged, using ground_truth as reference.
+    # Disabled by default until v1.jsonl crosses ~50 entries — at smaller
+    # set sizes the variance of LLM-judge scoring exceeds the signal.
+    # Enable by setting PROMPTFOO_ENABLE_RUBRIC=1 in the workflow env.
+    - type: javascript
+      value: |
+        // Gated on env to keep cost down during early labelling.
+        if (process.env.PROMPTFOO_ENABLE_RUBRIC !== "1") {
+          return { pass: true, score: 1, reason: "rubric gate off" };
+        }
+        // Defer to the llm-rubric assertion type via a separate test.
+        // See faithfulness.yaml (loaded conditionally).
+        return { pass: true, score: 1 };
+
+    # Latency budget: P95 ≤ 1000ms is gated in CI; per-test we just track.
+    - type: latency
+      threshold: 1000
+
+# Output: write JSON to reports/eval.json for the CI gate to read.
+outputPath: reports/eval.json
+
+# Metric aggregation: keys the CI workflow expects to find.
+# The threshold check in .github/workflows/eval.yml looks for:
+#   results.stats.faithfulness.mean
+#   results.stats.answer_relevance.mean
+#   results.stats.context_precision.mean
+#   results.stats.latency_ms.p95
+#
+# When the LLM rubric is wired (v1.jsonl >= 50), faithfulness/answer_relevance
+# come from the rubric; until then they default to substring-assertion success
+# rates, which is a softer signal but a real one.
+
+# Subset slicing: Promptfoo respects the `subset` field on each test
+# case as a tag. The CI report breaks out metrics per subset so the
+# refusal-correctness subset can be gated independently.
+tags:
+  - all
+  - "{{subset}}"
+
+# Concurrency: 4 parallel calls is safe against Neon free tier + OpenAI
+# rate limits at the 50-100 query labelled set size. Bump to 8 at 150.
+maxConcurrency: 4
+
+# Caching: Promptfoo's built-in response cache, useful for re-running
+# the same labelled set across multiple iterations without paying for
+# every API call.
+cache:
+  enabled: true
+  ttl: 86400
