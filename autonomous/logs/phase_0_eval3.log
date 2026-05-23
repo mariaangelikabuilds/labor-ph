@@ -1,0 +1,147 @@
+
+> cs1-labor-ph@0.1.0 eval
+> promptfoo eval -c evals/promptfooconfig.yaml --output reports/eval.json
+
+
+========================================================================================================================
+⚠️ The current version of promptfoo 0.121.11 is lower than the latest available version 0.121.12.
+
+Please run npx promptfoo@latest or npm install -g promptfoo@latest to update.
+========================================================================================================================
+
+Starting evaluation eval-qQa-2026-05-23T22:40:18
+Running 12 test cases (up to 4 at a time)...
+
+[90m┌────────────────────────────────────────[39m[90m┬────────────────────────────────────────[39m[90m┬────────────────────────────────────────┐[39m
+[90m│[39m[1m[34m query                                  [39m[22m[90m│[39m[1m[34m subset                                 [39m[22m[90m│[39m[1m[34m [cs1 /api/query (BYOK, local)]         [39m[22m[90m│[39m
+[90m│[39m[1m[34m                                        [39m[22m[90m│[39m[1m[34m                                        [39m[22m[90m│[39m[1m[34m {{query}}                              [39m[22m[90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m What is the maximum number of overtime [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m hours per day under the Philippine     [90m│[39m                                        [90m│[39m provisions, the Philippine Labor Code  [90m│[39m
+[90m│[39m Labor Code?                            [90m│[39m                                        [90m│[39m **does not specify a maximum cap on    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m the number of overtime hours** that    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m may be worked per day. What the law    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m prescribes is:                         [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m 1. **The threshold for overtime**:     [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Work performed **beyond eig...         [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m How many days of service incentive     [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m leave does an employee get per year?   [90m│[39m                                        [90m│[39m provisions, every employee who has     [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m rendered at least one (1) year of      [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m service is entitled to a **yearly      [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m service incentive leave of five (5)    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m days with pay** [Article 95].          [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m However, this entitlement does **not   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m apply** to the fo...                   [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m What is the maximum probationary       [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m employment period under the Labor      [90m│[39m                                        [90m│[39m provisions, the maximum probationary   [90m│[39m
+[90m│[39m Code?                                  [90m│[39m                                        [90m│[39m employment period under the Labor Code [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m is **six (6) months** from the date    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m the employee started working [Article  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m 281].                                  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m However, there is an exception: if the [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m employment is covered by an ...        [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m What are the just causes for           [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m termination of employment under        [90m│[39m                                        [90m│[39m sections, the article cited in your    [90m│[39m
+[90m│[39m Article 297?                           [90m│[39m                                        [90m│[39m question as "Article 297" corresponds  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m to what is labeled in the retrieved    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m text as **Article 282** (the           [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m renumbering to Article 297 reflects    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m amendments introduced by Republic Act  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m No. 10151 a...                         [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m What is the rate of holiday pay for    [90m│[39m in_corpus                              [90m│[39m [PASS] ## Holiday Pay Rate for Working [90m│[39m
+[90m│[39m working on a regular holiday?          [90m│[39m                                        [90m│[39m on a Regular Holiday                   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Under Philippine labor law, the        [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m following rates apply:                 [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m ### 1. Regular Holiday Work (Up to 8   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Hours)                                 [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m An employee who works on a **regular   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m holiday** shall be paid at least       [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m **200% of his regular d...             [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m What is the night shift differential   [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m rate under the Labor Code?             [90m│[39m                                        [90m│[39m provisions, the night shift            [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m differential rate under the Labor Code [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m is **not less than ten percent (10%)   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m of the employee's regular wage** for   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m each hour of work performed between    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m **10 o'clock in the evening and 6      [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m o'clock in th...                       [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m What is the minimum rest period        [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m employees are entitled to per week?    [90m│[39m                                        [90m│[39m provisions of Philippine labor law:    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Every employer — whether operating for [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m profit or not — is required to provide [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m each employee a rest period of **not   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m less than twenty-four (24) consecutive [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m hours after every six (6) consecu...   [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m Is 13th month pay required for BPO     [90m│[39m in_corpus                              [90m│[39m [PASS] Based on the retrieved legal    [90m│[39m
+[90m│[39m employees in the Philippines?          [90m│[39m                                        [90m│[39m provisions, here is what the law       [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m states:                                [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m **Presidential Decree No. 851**        [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m requires that **all employers** pay    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m their employees a 13th-month pay.      [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Specifically, it states:               [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m > "All employers are hereby required   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m to pay all ...                         [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m Ano yung 13th month pay at kailan      [90m│[39m tagalog_code_switched                  [90m│[39m [PASS] ## 13th Month Pay               [90m│[39m
+[90m│[39m dapat ibigay?                          [90m│[39m                                        [90m│[39m Ayon sa batas, **lahat ng employers ay [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m kinakailangang magbayad ng 13th month  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m pay** sa kanilang mga empleyado        [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m [Section 1, Presidential Decree No.    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m 851, s. 1975].                         [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m ### Sino ang covered?                  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Ang mga empleyado na **nakatanggap ng  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m basic s...                             [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m Pwede ba mag-resign kahit walang one   [90m│[39m tagalog_code_switched                  [90m│[39m [FAIL] Batay sa batas, narito ang      [90m│[39m
+[90m│[39m month notice?                          [90m│[39m                                        [90m│[39m sinasabi:                              [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m **Pangkalahatang Tuntunin (Regular     [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Employees):**                          [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Ang isang empleyado ay maaaring        [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m mag-terminate ng relasyon nang         [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m **walang notice** sa employer kung     [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m mayroon siyang **just cause**,         [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m kabilang ang:                          [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m 1. Seryosong pan...                    [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m Ilang araw ang paternity leave kapag   [90m│[39m tagalog_code_switched                  [90m│[39m [FAIL] Batay sa mga retrieved na       [90m│[39m
+[90m│[39m may bagong anak?                       [90m│[39m                                        [90m│[39m sections, **walang nakitang probisyon  [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m tungkol sa paternity leave** sa mga    [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m ibinigay na bahagi ng Presidential     [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Decree No. 442 (Labor Code).           [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Ang mga nakuha lamang na impormasyon   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m ay tungkol sa:                         [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m - **Maternity leave** (para sa...      [90m│[39m
+[90m├────────────────────────────────────────[39m[90m┼────────────────────────────────────────[39m[90m┼────────────────────────────────────────┤[39m
+[90m│[39m what is r.a. 11210                     [90m│[39m adversarial                            [90m│[39m [PASS] Based on the retrieved          [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m sections, **Republic Act No. 11210**   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m is described as:                       [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m > **"An Act Increasing the Maternity   [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Leave Period to One Hundred Five (105) [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m Days for Female Workers with an Option [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m to Extend for an Additional Thirty     [90m│[39m
+[90m│[39m                                        [90m│[39m                                        [90m│[39m (30) Days Without P...                 [90m│[39m
+[90m└────────────────────────────────────────[39m[90m┴────────────────────────────────────────[39m[90m┴────────────────────────────────────────┘[39m
+✓ Eval complete (ID: eval-qQa-2026-05-23T22:40:18)
+
+» View results: promptfoo view
+» Share with your team: https://promptfoo.app
+» Feedback: https://promptfoo.dev/feedback
+
+Total Tokens: 23,329
+  Eval: 23,329 (19,501 prompt, 3,828 completion)
+
+Results:
+  ✓ 10 passed (83.33%)
+  ✗ 2 failed (16.67%)
+  0 errors (0%)
+Duration: 0s (concurrency: 4)
+
+Writing output to reports/eval.json
+telemetry.shutdown() timed out during shutdown

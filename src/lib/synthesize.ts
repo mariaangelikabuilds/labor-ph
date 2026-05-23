@@ -1,10 +1,17 @@
 import Anthropic from '@anthropic-ai/sdk';
+import RENUMBERING_MAP from './renumbering.json' with { type: 'json' };
 import type {
   Citation,
   RetrievedChunk,
   SynthesisOptions,
   SynthesisResult,
 } from './types';
+
+// Reverse of renumbering.json: original (1974 PD 442) article → 2015 DOLE renumbered article
+const ORIGINAL_TO_RENUMBERED: Record<string, string> = {};
+for (const [renumbered, original] of Object.entries(RENUMBERING_MAP)) {
+  ORIGINAL_TO_RENUMBERED[original] = renumbered;
+}
 
 const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const DEFAULT_MAX_TOKENS = 800;
@@ -21,7 +28,8 @@ Rules:
 3. If the retrieved sections do not contain enough information, say so plainly. Do not guess.
 4. Do not give legal advice. State what the law says; let the reader interpret.
 5. End every response with a footer line, on its own line, verbatim:
-   "This is retrieval over the official text. For legal advice, consult a lawyer."`;
+   "This is retrieval over the official text. For legal advice, consult a lawyer."
+6. When a <renumbering_notes> block appears below the retrieved chunks, always mention BOTH the original article number AND the 2015 DOLE renumbered form in your prose when discussing that article, e.g. "Article 285 (renumbered as Article 300 in the 2015 DOLE revision)".`;
 
 let client: Anthropic | null = null;
 
@@ -40,7 +48,21 @@ function buildUserPrompt(query: string, chunks: RetrievedChunk[]): string {
       return `<chunk index="${i + 1}" citation="${cite}" source="${c.sourceTitle}">\n${c.content}\n</chunk>`;
     })
     .join('\n\n');
-  return `<retrieved>\n${blocks}\n</retrieved>\n\nUser question: ${query}`;
+
+  const notes: string[] = [];
+  const seen = new Set<string>();
+  for (const c of chunks) {
+    const label = c.citationLabel;
+    if (label && ORIGINAL_TO_RENUMBERED[label] && !seen.has(label)) {
+      seen.add(label);
+      notes.push(`- ${label} (original PD 442) is also cited as ${ORIGINAL_TO_RENUMBERED[label]} in the 2015 DOLE renumbering`);
+    }
+  }
+  const renumberingBlock = notes.length > 0
+    ? `\n\n<renumbering_notes>\n${notes.join('\n')}\n</renumbering_notes>`
+    : '';
+
+  return `<retrieved>\n${blocks}\n</retrieved>${renumberingBlock}\n\nUser question: ${query}`;
 }
 
 const EXCERPT_MAX = 400;

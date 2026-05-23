@@ -164,13 +164,18 @@ export async function retrieve(
     ? allChunkSets[0]
     : mergeChunks(allChunkSets).slice(0, topK);
 
-  const topDistance =
-    chunks.length > 0 && chunks[0].vectorDistance !== null ? chunks[0].vectorDistance : null;
+  // Use the minimum vector distance across all returned chunks, not the RRF-top chunk's distance.
+  // BM25 can boost a chunk to the RRF top despite high semantic distance; the refusal check
+  // should ask "is there ANY semantically close chunk" rather than "is the BM25-top chunk close."
+  const minVectorDistance = chunks.reduce<number | null>((best, c) => {
+    if (c.vectorDistance === null) return best;
+    return best === null || c.vectorDistance < best ? c.vectorDistance : best;
+  }, null);
 
   return {
     query,
     rewrittenQuery,
     chunks,
-    topDistance,
+    topDistance: minVectorDistance,
   };
 }

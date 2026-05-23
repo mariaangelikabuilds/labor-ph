@@ -14,6 +14,7 @@
     "calibrate-threshold": "tsx src/cli/calibrate-threshold.ts",
     "probe-tagalog-bias": "tsx src/cli/probe-tagalog-bias.ts",
     "test:chunk-quality": "tsx src/lib/__tests__/chunk-quality.test.ts",
+    "test:normalize-title": "tsx src/lib/__tests__/normalize-title.test.ts",
     "eval": "promptfoo eval -c evals/promptfooconfig.yaml --output reports/eval.json"
   },
   "dependencies": {

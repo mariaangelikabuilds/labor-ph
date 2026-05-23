@@ -1,0 +1,18 @@
+
+> cs1-labor-ph@0.1.0 test:normalize-title
+> tsx src/lib/__tests__/normalize-title.test.ts
+
+  PASS full Republic Act form
+  PASS r.a. dotted abbreviation
+  PASS ra without dots
+  PASS republic act no space before number
+  PASS Presidential Decree long form
+  PASS PD abbreviation
+  PASS p.d. dotted
+  PASS Department Order long form
+  PASS D.O. dotted
+  PASS unrecognized title passes through unchanged
+  PASS empty string passthrough
+  PASS lowercase ra 11210
+
+All tests passed
