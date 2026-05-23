@@ -9,11 +9,21 @@ import { sha256Hex } from '../lib/checksum.js';
 
 function inferSourceType(url: string): string {
   const lower = url.toLowerCase();
+  if (lower.includes('lawphil.net/statutes/repacts/')) return 'ra';
+  if (lower.includes('lawphil.net/statutes/presdecs/')) return 'pd';
   if (lower.includes('presidential-decree-no-442')) return 'labor_code';
   if (lower.includes('presidential-decree')) return 'pd';
   if (lower.includes('republic-act')) return 'ra';
   if (lower.includes('department-order')) return 'do';
   if (lower.includes('rmc') || lower.includes('revenue-memorandum-circular')) return 'rmc';
+  return 'unknown';
+}
+
+function inferSourceOrigin(url: string): string {
+  const lower = url.toLowerCase();
+  if (lower.includes('lawphil.net')) return 'lawphil';
+  if (lower.includes('officialgazette.gov.ph')) return 'officialgazette';
+  if (lower.includes('dole.gov.ph')) return 'dole';
   return 'unknown';
 }
 
@@ -41,6 +51,8 @@ async function main() {
   const fetched = await fetchDocument(url);
   const documentChecksum = sha256Hex(fetched.rawBytes);
   const sourceType = inferSourceType(url);
+  const sourceOrigin = inferSourceOrigin(url);
+  const documentMetadata = { source_origin: sourceOrigin };
 
   const pool = getPool();
   const existing = await pool.query<{ id: string; content_checksum: string }>(
@@ -58,19 +70,20 @@ async function main() {
     const r = await pool.query<{ id: string }>(
       `UPDATE documents
          SET title = $1, source_type = $2, content_checksum = $3,
+             metadata = metadata || $4::jsonb,
              fetched_at = NOW(), last_indexed_at = NULL
-       WHERE source_url = $4
+       WHERE source_url = $5
        RETURNING id`,
-      [fetched.title, sourceType, documentChecksum, url],
+      [fetched.title, sourceType, documentChecksum, documentMetadata, url],
     );
     documentId = r.rows[0].id;
     await pool.query('DELETE FROM chunks WHERE document_id = $1', [documentId]);
   } else {
     const r = await pool.query<{ id: string }>(
-      `INSERT INTO documents (source_url, title, source_type, content_checksum)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO documents (source_url, title, source_type, content_checksum, metadata)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING id`,
-      [url, fetched.title, sourceType, documentChecksum],
+      [url, fetched.title, sourceType, documentChecksum, documentMetadata],
     );
     documentId = r.rows[0].id;
   }

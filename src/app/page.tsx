@@ -1,65 +1,195 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { SearchBox } from '@/components/SearchBox';
+import { Answer } from '@/components/Answer';
+import { CitationCard } from '@/components/CitationCard';
+import { RefusalCard } from '@/components/RefusalCard';
+import { HonestyFooter } from '@/components/HonestyFooter';
+import { TitleReveal } from '@/components/TitleReveal';
+
+type ChunkLike = {
+  id: number;
+  document_id: number;
+  ord: number;
+  content: string;
+  distance: number;
+  rrf_score: number;
+  rerank_score: number | null;
+  metadata: {
+    citation_label: string | null;
+    section_path: string | null;
+    source_type: string;
+    source_url: string;
+    document_title: string;
+  };
+};
+
+type CitationWire = {
+  label: string;
+  chunk_id: number;
+  source_url: string;
+  excerpt: string;
+  source_type: string;
+};
+
+type QueryResponse = {
+  answer: string | null;
+  refusal: {
+    message: string;
+    reason: string;
+    closest_chunk: ChunkLike | null;
+  } | null;
+  citations: CitationWire[];
+  chunks: ChunkLike[];
+  latency_ms: number;
+  cost_usd: number;
+  cost_breakdown: { embedding_usd: number; rerank_usd: number; synthesis_usd: number };
+  trace_id: string;
+};
 
 export default function Home() {
+  const [query, setQuery] = useState('');
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<QueryResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function ask() {
+    if (!query.trim() || pending) return;
+    setPending(true);
+    setError(null);
+    setResult(null);
+    try {
+      const res = await fetch('/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query.trim() }),
+      });
+      const json = (await res.json()) as QueryResponse;
+      setResult(json);
+    } catch {
+      setError("The system couldn't reach the labor-law corpus. Try again in a moment.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main
+      style={{
+        maxWidth: 760,
+        margin: '0 auto',
+        padding: '88px 28px 120px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 56,
+        minHeight: '100vh',
+      }}
+    >
+      <header style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+        <div
+          style={{
+            fontFamily: 'var(--font-plex-sans), sans-serif',
+            fontSize: 16,
+            fontWeight: 500,
+            color: '#9b9690',
+            letterSpacing: '-0.01em',
+          }}
+        >
+          labor.ph
+        </div>
+
+        <TitleReveal text="Ask the Philippine Labor Code." />
+
+        <p
+          style={{
+            fontFamily: 'var(--font-plex-sans), sans-serif',
+            fontSize: 18,
+            color: '#9b9690',
+            lineHeight: 1.55,
+            maxWidth: 600,
+            margin: 0,
+            fontWeight: 400,
+          }}
+        >
+          Ask what Philippine labor law actually says. Every answer cites the section it came from.
+        </p>
+      </header>
+
+      <SearchBox value={query} onChange={setQuery} onSubmit={ask} pending={pending} />
+
+      {error && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          style={{
+            fontFamily: 'var(--font-plex-sans), sans-serif',
+            fontSize: 16,
+            color: '#ededea',
+            border: '1px solid #232123',
+            background: '#16161a',
+            padding: '18px 22px',
+          }}
+        >
+          {error}
+        </motion.div>
+      )}
+
+      {result && result.refusal && (
+        <RefusalCard
+          message={result.refusal.message}
+          closestChunk={result.refusal.closest_chunk}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+      )}
+
+      {result && !result.refusal && result.answer && (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
+          <Answer answer={result.answer} citations={result.citations} />
+
+          {result.citations.length > 0 && (
+            <div
+              style={{
+                fontFamily: 'var(--font-plex-sans), sans-serif',
+                fontSize: 14,
+                color: '#5a554e',
+                fontWeight: 500,
+                marginBottom: -20,
+              }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              Sources
+            </div>
+          )}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {result.citations.map((c, i) => {
+              const chunk = result.chunks.find((ch) => ch.id === c.chunk_id);
+              if (!chunk) return null;
+              return <CitationCard key={c.chunk_id} index={i + 1} chunk={chunk} />;
+            })}
+          </div>
+
+          <HonestyFooter
+            latencyMs={result.latency_ms}
+            sources={result.citations.length}
+            costUsd={result.cost_usd}
+          />
+        </section>
+      )}
+
+      <footer
+        style={{
+          fontFamily: 'var(--font-plex-sans), sans-serif',
+          fontSize: 14,
+          color: '#5a554e',
+          marginTop: 'auto',
+          paddingTop: 64,
+          borderTop: '1px solid #232123',
+          lineHeight: 1.55,
+        }}
+      >
+        Retrieval over the official text. For legal advice, consult a lawyer.
+      </footer>
+    </main>
   );
 }

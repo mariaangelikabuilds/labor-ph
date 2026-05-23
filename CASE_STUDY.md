@@ -30,6 +30,22 @@ The block was on Node's TLS fingerprint, not the HTTP headers. Node 20+ ships `f
 
 Fix: a 40-line `httpsGetWithTimeout()` wrapper around `node:https` that preserves the `AbortController` 30s timeout, the identifying User-Agent, and the rate-limit semantics. No proxy, no detection-avoidance. The site sees a polite, identified bot, exactly what the project committed to in CLAUDE.md. Logged as DECISIONS.md D-010 with the lesson: when a government or financial site blocks Node `fetch` but accepts `curl` with identical headers, suspect the TLS fingerprint before the headers.
 
+### The harness mirage
+
+The first "working" eval run reported a 100% pass rate. Every assertion, every query, every metric — green.
+
+It was a lie.
+
+A debug scorer that dumped `Object.keys(context.*)` cracked it within ten minutes. Promptfoo's scorer harness exposes test metadata at `context.test.metadata`, not `context.metadata`. The custom JS scorers I had written were reaching for the wrong path, finding empty objects, and short-circuiting with `score: 1, reason: "no must_contain configured"` on every single query. The system wasn't being tested. The harness was lying to itself, and I was reading the lie as a baseline.
+
+The fix was a one-line path correction in five places: `context.test.metadata` for test-defined fields (must_contain, expected_citations, should_refuse), and `context.providerResponse.metadata` for transformResponse-derived fields (retrieved_citation_labels, refused, top_chunk_distance). Once the scorers pointed at real data, the real numbers showed up — including two corpus-gap failures the false-100% had been hiding.
+
+While retracing the harness, a second silent failure surfaced. Identical inputs were producing different wording across runs — "PM" vs "p.m.", parenthetical `(1)` appearing or not — making substring assertions roughly 5%-per-query coin flips against deterministic targets. The synthesis call's temperature was at its Anthropic default. Setting `temperature: 0` in `synthesize.ts` turned the run from stochastic to deterministic, and the assertions stopped being noise.
+
+Logged in DECISIONS.md (eval harness section) with the rule: **when every test passes on a brand-new eval harness, suspect the harness, not the system**. And: **eval-driven development is impossible at temperature > 0; pin to 0 before measuring anything**.
+
+Both bugs were architecture-level mistakes I would have repeated on the next project if I hadn't caught them on this one. The eval harness exists to catch system failures, not to flatter them.
+
 ## Architecture in five decisions
 
 Each decision is in `DECISIONS.md` with the full rationale. Here, the narrative.
@@ -95,20 +111,43 @@ Promptfoo runs nightly via GitHub Actions. PR triggers run the same eval against
 
 ## The numbers
 
-The W2 nightly eval, frozen for this writeup. Live numbers update on the live dashboard.
+W1 Day 5 baseline on a 12-query labelled set against the four-document corpus (PD 442, RA 11210, PD 851, RA 7641; 1,001 chunks plus the RA additions). Numbers are reproducible from the repo: `npm run eval`. Live numbers will update on the dashboard once cs4 wires up nightly.
 
-| Metric | Value | Threshold |
-|--------|-------|-----------|
-| Faithfulness | [TBD] | ≥ 0.85 |
-| Answer relevance | [TBD] | ≥ 0.90 |
-| Context precision | [TBD] | ≥ 0.80 |
-| P95 first-token latency | [TBD]ms | ≤ 800ms |
-| P50 first-token latency | [TBD]ms | — |
-| Cost per query | $[TBD] | — |
-| Semantic cache hit rate | [TBD]% | — |
-| Refusal correctness (out-of-corpus subset) | [TBD]/20 | 20/20 |
+| Metric | Value | Threshold | Status |
+|--------|-------|-----------|--------|
+| Faithfulness (must_contain proxy) | 1.000 | >=0.85 | pass |
+| Answer relevance (must_not_contain proxy) | 1.000 | >=0.90 | pass |
+| Context precision | 0.806 | >=0.80 | pass (marginal) |
+| Refusal correctness (out-of-corpus subset) | 4/4 | 100% | pass |
+| Retrieval P95 (hybrid + RRF, no rerank yet) | ~700 ms | <=800 ms | pass |
+| Full-synthesis P50 | 8.5 s | n/a | informational |
+| Full-synthesis P95 | 10.0 s | n/a | informational |
+| Cost per full query | $0.0096 | n/a | ~1c |
+| Semantic cache hit rate | n/a | n/a | not yet wired (W2 Day 2) |
+| Pass rate across all assertions | 0.833 | n/a | 10/12 |
 
-Reproducible from the repo: `npm run eval -- --set evals/v1.jsonl`.
+**Phase 0 eval run (2026-05-24, `autonomous/logs/phase_0_eval.log`):**
+
+| Metric | Value | Delta vs baseline | Notes |
+|--------|-------|-------------------|-------|
+| Pass rate | 0.833 (10/12) | 0 | Same count; failures now documented more precisely |
+| must_contain hits (10 in-scope queries) | 10/10 passing subset | 0 | q-018 now fails for correct reason (Article 300 missing from answer) |
+| must_not_contain | 12/12 | 0 | No regressions on negative assertions |
+| Refusal correctness | 4/4 | 0 | Refusal copy rewrite did not alter behavior |
+| Total tokens | 23,329 | n/a | 19,501 prompt + 3,828 completion |
+
+Two notes on both tables.
+
+First, faithfulness and answer relevance come from substring assertions (must_contain / must_not_contain) rather than an LLM rubric. The rubric is wired but gated off until the labelled set crosses 50 entries; LLM-judge variance at smaller set sizes exceeds the signal. The 1.000 faithfulness score is a "no banned phrases, no missing substrings" floor, not a literature-grade metric. The rubric activates in W2 once the labelled set grows past 50.
+
+Second, two queries remain non-passing after Phase 0:
+
+- **q-019** (Tagalog paternity leave): RA 11210 text is now in the corpus (D-019 lawphil swap), but retrieval still ranks PD 442 maternity chunks above RA 11210 for this Tagalog phrasing. The model correctly says there is no paternity leave provision in the retrieved sections, which is accurate given what retrieval surfaced. Failure is a retrieval-weight / Tagalog-bias issue. Baseline numbers: `evals/reports/tagalog-bias-baseline.md`.
+- **q-018** (resignation notice): must_contain tightened to `["Article 285","Article 300"]` per D-019 follow-up. The answer correctly cites Article 285 (original corpus numbering) but omits "Article 300" (2015 DOLE renumbered form). The test now fails for the right reason. Previously passed on brittle `["(1)","notice"]` tokens.
+
+The retrieval P95 of ~700 ms is within the 800 ms gate from CLAUDE.md. Full-synthesis latency (8.5-10 s) is a separate budget; the v1 contract is request-response, not streaming. First-token streaming is in API_CONTRACT.md as future work.
+
+Reproducible from the repo: `npm run eval`.
 
 ## One regression caught
 

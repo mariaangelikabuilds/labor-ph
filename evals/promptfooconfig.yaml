@@ -42,6 +42,7 @@ providers:
             citations: json.citations || [],
             retrieved_chunks: json.chunks?.map(c => c.id) || [],
             retrieved_citation_labels: json.chunks?.map(c => c.metadata?.citation_label).filter(Boolean) || [],
+            retrieved_doc_titles: json.chunks?.map(c => c.metadata?.document_title).filter(Boolean) || [],
             top_chunk_distance: json.chunks?.[0]?.distance,
             refused: !!json.refusal,
             latency_ms: json.latency_ms,
@@ -79,6 +80,8 @@ defaultTest:
         };
 
     # must_contain substrings (case-insensitive literal match)
+    # Guard: when needles.length >= 2, requires at least 2 distinct hits to pass.
+    # Prevents a single vague substring from trivially satisfying the assertion.
     - type: javascript
       value: |
         const tmd = (context.test && context.test.metadata) || {};
@@ -86,11 +89,18 @@ defaultTest:
         if (needles.length === 0) return { pass: true, score: 1, reason: "no must_contain configured" };
         const haystack = (output || "").toLowerCase();
         const missing = needles.filter(n => !haystack.includes(String(n).toLowerCase()));
-        const pass = missing.length === 0;
+        const hitCount = needles.length - missing.length;
+        const allHit = missing.length === 0;
+        const guardFails = needles.length >= 2 && hitCount < 2;
+        const pass = allHit && !guardFails;
         return {
           pass,
-          score: pass ? 1 : (needles.length - missing.length) / needles.length,
-          reason: pass ? "all must_contain present" : `missing: ${missing.join(", ")}`
+          score: pass ? 1 : hitCount / needles.length,
+          reason: pass
+            ? `all ${needles.length} must_contain present (guard: ${hitCount}>=2)`
+            : guardFails && allHit
+              ? `guard: need >=2 hits with multi-term must_contain, got ${hitCount}`
+              : `missing: ${missing.join(", ")}`
         };
 
     # must_not_contain substrings (negative match)
@@ -109,22 +119,39 @@ defaultTest:
         };
 
     # expected_citations: at least one expected citation must appear in
-    # the retrieved_citation_labels (context precision proxy)
+    # the retrieved chunks. Matches against citation_label (e.g. "Article 95")
+    # OR against document_title (with RA/PD-number normalization so
+    # "RA 11210" matches "Republic Act No. 11210" / "R.A. 11210").
     - type: javascript
       value: |
         const tmd = (context.test && context.test.metadata) || {};
         const pmd = (context.providerResponse && context.providerResponse.metadata) || {};
         const expected = Array.isArray(tmd.expected_citations) ? tmd.expected_citations : [];
         if (expected.length === 0) return { pass: true, score: 1, reason: "no expected_citations configured" };
-        const got = Array.isArray(pmd.retrieved_citation_labels) ? pmd.retrieved_citation_labels : [];
-        const matched = expected.filter(e => got.some(g => g && String(g).includes(String(e))));
+        const labels = Array.isArray(pmd.retrieved_citation_labels) ? pmd.retrieved_citation_labels : [];
+        const titles = Array.isArray(pmd.retrieved_doc_titles) ? pmd.retrieved_doc_titles : [];
+        function canon(s) {
+          const t = String(s || '').toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim();
+          let m = t.match(/(?:^|\s)(?:ra|republic act(?:\s+no)?)\s+(\d+)/);
+          if (m) return 'ra ' + m[1];
+          m = t.match(/(?:^|\s)(?:pd|presidential decree(?:\s+no)?)\s+(\d+)/);
+          if (m) return 'pd ' + m[1];
+          return t;
+        }
+        const canonTitles = titles.map(canon);
+        const matched = expected.filter(e => {
+          const needle = String(e);
+          if (labels.some(l => l && String(l).includes(needle))) return true;
+          const c = canon(needle);
+          return canonTitles.some(t => t && t.includes(c));
+        });
         const pass = matched.length > 0;
         return {
           pass,
           score: matched.length / expected.length,
           reason: pass
             ? `${matched.length}/${expected.length} expected citations retrieved`
-            : `no expected citations retrieved (expected: ${expected.join(", ")}; got: ${got.slice(0, 6).join(", ")})`
+            : `no expected citations retrieved (expected: ${expected.join(", ")}; got labels: ${labels.slice(0, 4).join(", ")}; got titles: ${titles.slice(0, 4).join(", ")})`
         };
 
     # Faithfulness rubric: LLM-judged, using ground_truth as reference.

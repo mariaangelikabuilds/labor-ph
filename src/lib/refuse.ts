@@ -3,16 +3,16 @@ import type { RefusalDecision, RetrievalResult } from './types';
 export const REFUSAL_THRESHOLD = 0.58;
 
 const COPY_NO_RESULTS =
-  'This question appears to be outside the labor-law corpus this system covers ' +
-  '(PD 442 and selected related laws). No section in the corpus matched. ' +
-  'For legal advice on Philippine labor matters, consult a licensed labor lawyer.';
+  'Nothing in PD 442, PD 851, or the indexed Republic Acts matched this question. ' +
+  'The topic may fall outside what this system covers. ' +
+  'For legal advice, consult a licensed labor lawyer.';
 
 function copyBelowThreshold(nearestCitation: string, nearestSource: string): string {
   return (
-    'This question appears to be outside the labor-law corpus this system covers ' +
-    '(PD 442 and selected related laws). The closest retrieved section was ' +
-    `${nearestCitation} from ${nearestSource}, which does not directly address the question. ` +
-    'For legal advice on Philippine labor matters, consult a licensed labor lawyer.'
+    `The closest section in the indexed laws is ${nearestCitation} from ${nearestSource}, ` +
+    'but it does not directly answer this question. ' +
+    'This topic may be outside what PD 442 and the indexed Republic Acts cover. ' +
+    'For legal advice, consult a licensed labor lawyer.'
   );
 }
 

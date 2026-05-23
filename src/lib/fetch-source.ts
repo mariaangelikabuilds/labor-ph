@@ -266,6 +266,27 @@ async function maybePdfFallback(
   return htmlBody;
 }
 
+function detectCharset(rawBinary: string, contentTypeLine: string): string {
+  const ctMatch = contentTypeLine.match(/charset=([^\s;,]+)/i);
+  if (ctMatch) return ctMatch[1].toLowerCase();
+
+  const metaCharset = rawBinary.match(
+    /<meta[^>]+charset=["']?\s*([^"';\s>]+)/i,
+  );
+  if (metaCharset) return metaCharset[1].toLowerCase();
+
+  const metaHttp = rawBinary.match(
+    /<meta[^>]+http-equiv=["']?content-type["']?[^>]+content=["'][^"']*charset=([^"';\s]+)/i,
+  );
+  if (metaHttp) return metaHttp[1].toLowerCase();
+
+  return 'utf-8';
+}
+
+function isLatin1Charset(charset: string): boolean {
+  return /^(iso-8859-1|latin-?1|windows-1252|cp1252|x-ansi)$/i.test(charset);
+}
+
 export async function fetchDocument(url: string): Promise<FetchedDocument> {
   const allowed = await isAllowed(url);
   if (!allowed) {
@@ -280,7 +301,14 @@ export async function fetchDocument(url: string): Promise<FetchedDocument> {
   }
 
   const buf = new Uint8Array(res.bytes);
-  const html = res.bytes.toString('utf8');
+
+  // Decode as binary (lossless) to inspect charset declarations before committing to an encoding.
+  const rawBinary = res.bytes.toString('binary');
+  const charset = detectCharset(rawBinary, '');
+  const html = isLatin1Charset(charset)
+    ? res.bytes.toString('latin1')
+    : res.bytes.toString('utf8');
+
   const $ = cheerio.load(html);
   const htmlBody = extractBody($);
   const bodyText = await maybePdfFallback($, htmlBody);

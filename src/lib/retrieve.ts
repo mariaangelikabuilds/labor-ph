@@ -1,5 +1,6 @@
 import { getPool } from './db';
 import { embedTexts, vectorLiteral } from './embed';
+import { expandQuery } from './expand-query';
 import RENUMBERING_MAP from './renumbering.json' with { type: 'json' };
 import type {
   RetrievalOptions,
@@ -96,18 +97,12 @@ function buildOrTsQuery(text: string): string {
   return Array.from(new Set(pool)).join(' | ');
 }
 
-export async function retrieve(
+async function retrieveSingle(
   query: string,
-  opts: RetrievalOptions = {},
-): Promise<RetrievalResult> {
-  if (opts.rerank) {
-    console.warn('retrieve: opts.rerank=true requested but not implemented this session (see D-002)');
-  }
-
-  const topK = opts.topK ?? DEFAULT_TOP_K;
-  const poolSize = opts.candidatePoolSize ?? DEFAULT_POOL;
-  const sourceTypes = opts.sourceTypes && opts.sourceTypes.length > 0 ? opts.sourceTypes : null;
-
+  topK: number,
+  poolSize: number,
+  sourceTypes: string[] | null,
+): Promise<RetrievedChunk[]> {
   const rewrittenQuery = rewriteForRenumbering(query);
   const [vec] = await embedTexts([rewrittenQuery]);
   const vecLit = vectorLiteral(vec);
@@ -121,8 +116,54 @@ export async function retrieve(
     poolSize,
     topK,
   ]);
+  return res.rows;
+}
 
-  const chunks = res.rows;
+function mergeChunks(allChunks: RetrievedChunk[][]): RetrievedChunk[] {
+  const best = new Map<string, RetrievedChunk>();
+  for (const chunks of allChunks) {
+    for (const chunk of chunks) {
+      const existing = best.get(chunk.id);
+      if (!existing || chunk.rrfScore > existing.rrfScore) {
+        best.set(chunk.id, chunk);
+      }
+    }
+  }
+  return Array.from(best.values()).sort((a, b) => b.rrfScore - a.rrfScore);
+}
+
+export async function retrieve(
+  query: string,
+  opts: RetrievalOptions = {},
+): Promise<RetrievalResult> {
+  if (opts.rerank) {
+    console.warn('retrieve: opts.rerank=true requested but not implemented this session (see D-002)');
+  }
+
+  const topK = opts.topK ?? DEFAULT_TOP_K;
+  const poolSize = opts.candidatePoolSize ?? DEFAULT_POOL;
+  const sourceTypes = opts.sourceTypes && opts.sourceTypes.length > 0 ? opts.sourceTypes : null;
+
+  const rewrittenQuery = rewriteForRenumbering(query);
+
+  let variants = [query];
+  try {
+    const expanded = await expandQuery(query);
+    if (expanded.variants.length > 1) {
+      variants = expanded.variants;
+    }
+  } catch {
+    // expandQuery failure is non-fatal; fall back to single-query retrieval
+  }
+
+  const allChunkSets = await Promise.all(
+    variants.map((v) => retrieveSingle(v, topK, poolSize, sourceTypes)),
+  );
+
+  const chunks = variants.length === 1
+    ? allChunkSets[0]
+    : mergeChunks(allChunkSets).slice(0, topK);
+
   const topDistance =
     chunks.length > 0 && chunks[0].vectorDistance !== null ? chunks[0].vectorDistance : null;
 

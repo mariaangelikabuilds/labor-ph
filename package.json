@@ -12,6 +12,8 @@
     "ingest": "tsx src/cli/ingest.ts",
     "ask": "tsx src/cli/ask.ts",
     "calibrate-threshold": "tsx src/cli/calibrate-threshold.ts",
+    "probe-tagalog-bias": "tsx src/cli/probe-tagalog-bias.ts",
+    "test:chunk-quality": "tsx src/lib/__tests__/chunk-quality.test.ts",
     "eval": "promptfoo eval -c evals/promptfooconfig.yaml --output reports/eval.json"
   },
   "dependencies": {
@@ -19,6 +21,7 @@
     "cheerio": "^1.2.0",
     "dotenv": "^17.4.2",
     "js-tiktoken": "^1.0.21",
+    "motion": "^12.39.0",
     "next": "16.2.6",
     "openai": "^6.38.0",
     "pdf-parse": "^2.4.5",
