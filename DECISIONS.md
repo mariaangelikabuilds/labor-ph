@@ -172,3 +172,12 @@ Every non-default choice with the reason. Updated as build proceeds.
 **Detection:** Not caught by CI (no eval gate wired yet); caught by `src/cli/calibrate-threshold.ts` run manually as the first item of Day 4. The gate `evals/promptfooconfig.yaml` plus a GitHub Action would have caught this on first run if it had existed.
 **Mitigation:** Recalibrated to 0.58 (D-003 amendment, this session). Logged the calibration script as the authoritative way to set future thresholds.
 **Lesson:** **Run the data before shipping a number.** This regression is not a coding bug; it's a discipline failure. Any constant in DECISIONS.md that carries a "calibrated by …" rationale should be derivable from a script that anyone can re-run. If the script doesn't exist, the calibration claim doesn't either. Going forward: scaffold constants get a `TBD/empirical` placeholder until a calibrate script lands; the calibrate script is the source of truth.
+
+## Cross-repo wiring
+
+### D-022 - cs5 token wiring (Phase 6)
+**Date:** 2026-05-24
+**Choice:** `src/app/page.tsx` hardcoded hex color values replaced with CSS custom property references (`var(--color-fg-muted)`, `var(--color-border-subtle)`, `var(--color-bg-elevated)`, `var(--color-fg-dim)`, `var(--color-fg)`). `src/app/globals.css` @theme inline block extended with the full cs5 token set: `--color-lime`, `--color-rust`, space scale (`--space-1` through `--space-24`), radius set (`--radius-sm/md/lg`), and `--motion-base`.
+**Why:** cs5-design-system is the canonical token source for the portfolio sprint. cs1's page.tsx was using raw hex values instead of the CSS vars already defined in globals.css. This diff is purely a wiring change: no layout, no component structure, no visual change. Before/after identical.
+**Cross-ref:** cs5-design-system/DECISIONS.md D-010 (token diff scope) and tokens.ts (the TS constants that mirror these CSS vars).
+**Trade-off:** None at this diff scope. The CSS vars were already in globals.css; this just completes the migration from raw hex to var() in page.tsx.

@@ -93,7 +93,7 @@ export default function Home() {
             fontFamily: 'var(--font-plex-sans), sans-serif',
             fontSize: 16,
             fontWeight: 500,
-            color: '#9b9690',
+            color: 'var(--color-fg-muted)',
             letterSpacing: '-0.01em',
           }}
         >
@@ -106,7 +106,7 @@ export default function Home() {
           style={{
             fontFamily: 'var(--font-plex-sans), sans-serif',
             fontSize: 18,
-            color: '#9b9690',
+            color: 'var(--color-fg-muted)',
             lineHeight: 1.55,
             maxWidth: 600,
             margin: 0,
@@ -126,9 +126,9 @@ export default function Home() {
           style={{
             fontFamily: 'var(--font-plex-sans), sans-serif',
             fontSize: 16,
-            color: '#ededea',
-            border: '1px solid #232123',
-            background: '#16161a',
+            color: 'var(--color-fg)',
+            border: '1px solid var(--color-border-subtle)',
+            background: 'var(--color-bg-elevated)',
             padding: '18px 22px',
           }}
         >
@@ -152,7 +152,7 @@ export default function Home() {
               style={{
                 fontFamily: 'var(--font-plex-sans), sans-serif',
                 fontSize: 14,
-                color: '#5a554e',
+                color: 'var(--color-fg-dim)',
                 fontWeight: 500,
                 marginBottom: -20,
               }}
@@ -181,10 +181,10 @@ export default function Home() {
         style={{
           fontFamily: 'var(--font-plex-sans), sans-serif',
           fontSize: 14,
-          color: '#5a554e',
+          color: 'var(--color-fg-dim)',
           marginTop: 'auto',
           paddingTop: 64,
-          borderTop: '1px solid #232123',
+          borderTop: '1px solid var(--color-border-subtle)',
           lineHeight: 1.55,
         }}
       >
